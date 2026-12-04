@@ -1,0 +1,64 @@
+1. Welcome Page (index.html)
+- Two options:
+  - Login
+  - Sign Up
+ 
+2. Login Page (login.html)
+ 
+Input fields:
+ 
+- Username
+- Password
+- Remember Me (Checkbox)
+- Login Button
+ 
+Login Servlet (LoginServlet.java):
+ 
+- Receive username and password.
+- Check whether the username exists in the database.
+- If the username doesn't exist → Redirect to the Signup page.
+- If the username exists but the password is incorrect → Redirect back to the Login page with an error message.
+- If credentials are correct → Create an HTTP session and redirect to the Home/Welcome page.
+- If Remember Me is checked → Implement persistent login using a cookie.
+ 
+3. Signup Page (signup.html)
+ 
+Input fields:
+ 
+- Username (Unique)
+- Password
+- Email (Unique)
+- Phone Number (Unique)
+- Register Button
+ 
+Register Servlet (RegisterServlet.java):
+ 
+- Receive registration data.
+- Validate all input fields.
+- Check whether the username, email, or phone number already exists.
+- If any field already exists → Redirect to the Signup page with an appropriate error message.
+- If all fields are valid and unique → Hash the password and save the user in the database.
+- If registration succeeds → Redirect to the Registration Success page.
+- If registration fails → Redirect to the Registration Failed page.
+ 
+4. Registration Success Page
+ 
+- Display a success message.
+- Provide a button to return to Login.
+ 
+5. Registration Failed Page
+ 
+- Display the reason for failure.
+- Provide a button to try again.
+ 
+6. Database Structure
+ 
+Table: users
+
+
+========
+todo:
+- put db crud in one class or listener or servlet context parameters
+- do password hashing
+- session creation on success login
+- cookie on remember me = true
