@@ -4,7 +4,7 @@ import org.example.service.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
-@Controller(value = "student-controller")
+@Controller
 public class StudentController {
     public String getName() {
         return name;
