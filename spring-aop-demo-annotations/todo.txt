@@ -1,0 +1,11 @@
+--> two classes implement the same interface
+    Res: fails if we don't tell the container which one to use, using @Primary /@Qualifier
+
+--> two identical advice(@Before) in the same point cut.
+    Res: the order of execution is random every time, we need @Order(..) to order the execution.
+
+--> Writing advice to point cut a custom annotation(@Cachable).
+    Res: Works fine :)
+
+--> AOP Self invocation: Calling a withdrew method - which is an aop candidate - inside another method using this keyword.
+    Res: the aspect on withdrew method will not run, cuz we called it from the class not from the porxy created.
