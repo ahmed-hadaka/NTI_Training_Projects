@@ -6,6 +6,9 @@ import org.springframework.stereotype.Controller;
 
 @Controller
 public class StudentController {
+//    public StudentController(StudentService studentService) {
+//    }
+
     public String getName() {
         return name;
     }

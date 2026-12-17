@@ -1,0 +1,39 @@
+[ Update ]
+--> task 1:  watch the query if no transaction.commit, persist,merge or flush.
+    Res: NO update query shown on the console.
+
+--> task 2: watch the query if after add tx.commit, session.persist, sission.merge or sission.flush.
+    Res: Update query shown only if we use tx.commit or sission.flush.
+
+--> new Student() --> Transient state
+--> session.get(Student.class, 1) --> Managed state
+--> session.persist(student) --> Managed state
+--> session.detach(student) --> Managed to Detached state
+--> session.remove(..)/close() --> Removed state
+--> Persist() VS. Merge():
+
+- Use persist() when creating new records.
+It avoids unnecessary object copying and extra SELECT lookups, and it makes the original instance immediately managed.
+- Use merge() when updating an entity that came from outside the current transaction or session,
+and always assign the return value if you plan to make further changes in the same transaction.
+
+--> When persist an entity with an id exist in db:
+----> the entity comes from db using .find()/.get():
+-------> it's in the managed state with it's snapshot, calling persist will do noting,
+calling flush()/commit() will compare the entity with it's snapshot to execute update if any changes happened.
+----> the entity is created with new keyword:
+-------> it's in the transient state, so calling .persist on it will put it in the managed state, calling flush()
+will throw exception cuz, id exists in the db.
+
+
+--> IDENTITY: The DB makes the next number on saving the entity.
+    Observation: id sequence guaranteed.
+--> SEQUENCE: The DB uses a special counter 'sequence' to grap the next number before saving.
+    Observation: no sequence guaranteed.
+--> TABLE : Hibernate creates a separate table in the DB to store the last used id and add 1 to it.
+    Observation: id sequence guaranteed.
+--> UUID : Hibernate Generate a random value as an id.
+    Observation: no sequence guaranteed, Random value
+--> AUTO : Gives hibernate the choice to choose any one from above.
+    Observation: no sequence guaranteed, Random value
+
