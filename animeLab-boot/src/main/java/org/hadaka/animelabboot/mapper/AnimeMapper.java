@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
-@Component
 public class AnimeMapper {
     public static AnimeResponseDTO toDTO(Anime anime) {
         return new AnimeResponseDTO(anime.getId(), anime.getName(), anime.getEmail(), anime.getPhoto());

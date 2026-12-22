@@ -10,7 +10,7 @@ import lombok.ToString;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
-@Component
+
 @Getter
 @Setter
 @EqualsAndHashCode
