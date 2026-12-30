@@ -3,9 +3,12 @@
   <component name="CoolRequestSetting">
     <option name="serializePaths">
       <list>
-        <option value="$USER_HOME$/.config/.cool-request/request/serialize/66677ce6dede4eaaaff005ffac46df1e" />
+        <option value="$USER_HOME$/.config/.cool-request/request/serialize/5c6efce2fe4240ef9942fbc5d06837f3" />
+        <option value="$USER_HOME$/.config/.cool-request/request/serialize/eb77d6e222b34553b850d79c52005e64" />
+        <option value="$USER_HOME$/.config/.cool-request/request/serialize/d829c93a4e224ccba6756a78d70db02d" />
+        <option value="$USER_HOME$/.config/.cool-request/request/serialize/8740a203971046c6b08fc72a43c0d29a" />
       </list>
     </option>
-    <option name="projectCachePath" value="project-3eaa69cf-3d9e-486a-a93c-88d3d49f782a" />
+    <option name="projectCachePath" value="project-09903f18-9afa-42d1-827a-7cfda17be5ee" />
   </component>
 </project>

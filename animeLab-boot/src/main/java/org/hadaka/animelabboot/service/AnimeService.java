@@ -1,12 +1,13 @@
 package org.hadaka.animelabboot.service;
 
-import jakarta.validation.Valid;
 
-import org.hadaka.animelabboot.dto.AnimeRequestDTO;
-import org.hadaka.animelabboot.dto.AnimeResponseDTO;
+import com.example.demo.model.AnimePatchRequest;
+import com.example.demo.model.AnimeRequest;
+import com.example.demo.model.AnimeResponse;
+import com.example.demo.model.AnimeUpdateRequest;
+import jakarta.validation.Valid;
 import org.hadaka.animelabboot.entity.Anime;
 import org.hadaka.animelabboot.exception.AnimeNotFoundException;
-import org.hadaka.animelabboot.mapper.AnimeMapper;
 import org.hadaka.animelabboot.repository.AnimeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,37 +27,72 @@ public class AnimeService {
     }
 
     @Transactional
-    public  void saveAnime(@Valid AnimeRequestDTO animeRequestDTO, MultipartFile photoFile) throws IOException {
-        animeRequestDTO.setPhoto(photoFile.getBytes());
-        Anime anime = AnimeMapper.toEntity(animeRequestDTO);
+    public void saveAnime(@Valid AnimeRequest animeRequest, MultipartFile photoFile) throws IOException {
+        byte[] photoBytes = (photoFile != null && !photoFile.isEmpty()) ? photoFile.getBytes() : null;
+        Anime anime = new Anime(animeRequest.getName(), animeRequest.getEmail(), photoBytes);
         animeRepository.save(anime);
     }
 
-    public AnimeResponseDTO getAnimeById(Long id) throws AnimeNotFoundException {
-        Anime anime = animeRepository.findById(id).orElseThrow(()-> new AnimeNotFoundException(id));
-        return AnimeMapper.toDTO(anime);
+    public AnimeResponse getAnimeById(Long id) throws AnimeNotFoundException {
+        Anime anime = animeRepository.findById(id)
+                .orElseThrow(() -> new AnimeNotFoundException(id));
+        return toResponse(anime);
     }
 
-    public List<AnimeResponseDTO> getAllAnimes(String keyword) {
+    public List<AnimeResponse> getAllAnimes(String keyword) {
         List<Anime> animeList;
-        if(keyword != null && !keyword.isBlank())
+        if (keyword != null && !keyword.isBlank()) {
             animeList = animeRepository.search(keyword);
-        else
+        } else {
             animeList = animeRepository.findAll();
-        return animeList.stream().map(anime -> AnimeMapper.toDTO(anime)).toList();
+        }
+        return animeList.stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     @Transactional
     public void deleteAnime(Long id) throws AnimeNotFoundException {
-        Anime anime = animeRepository.findById(id).orElseThrow(()-> new AnimeNotFoundException(id));
+        Anime anime = animeRepository.findById(id)
+                .orElseThrow(() -> new AnimeNotFoundException(id));
         animeRepository.delete(anime);
     }
 
     @Transactional
-    public void update(@Valid Anime anime) throws AnimeNotFoundException {
-       if(!animeRepository.existsById(anime.getId()) )
-           throw new AnimeNotFoundException(0L);
+    public void update(@Valid AnimeUpdateRequest request) throws AnimeNotFoundException {
+        Anime existing = animeRepository.findById(request.getId())
+                .orElseThrow(() -> new AnimeNotFoundException(request.getId()));
 
-        animeRepository.save(anime);
+        existing.setName(request.getName());
+        existing.setEmail(request.getEmail());
+        existing.setPhoto(request.getPhoto());
+
+        animeRepository.save(existing);
+    }
+
+    @Transactional
+    public void partialUpdate(@Valid AnimePatchRequest request) throws AnimeNotFoundException {
+        Anime existing = animeRepository.findById(request.getId())
+                .orElseThrow(() -> new AnimeNotFoundException(request.getId()));
+
+        if (request.getName() != null) {
+            existing.setName(request.getName());
+        }
+        if (request.getEmail() != null) {
+            existing.setEmail(request.getEmail());
+        }
+        if (request.getPhoto() != null) {
+            existing.setPhoto(request.getPhoto());
+        }
+
+        animeRepository.save(existing);
+    }
+
+    private AnimeResponse toResponse(Anime anime) {
+        return new AnimeResponse()
+                .id(anime.getId())
+                .name(anime.getName())
+                .email(anime.getEmail())
+                .photo(anime.getPhoto());
     }
 }

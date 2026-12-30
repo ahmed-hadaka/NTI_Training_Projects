@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="CoolRequestCookiePersistent">
-    <option name="cookies" value="[&#10;  {&#10;    &quot;domain&quot; : &quot;localhost:8080&quot;,&#10;    &quot;infos&quot; : [&#10;      {&#10;        &quot;createTimeMillis&quot; : 1798613892726,&#10;        &quot;raw&quot; : &quot;JSESSIONID=AACDD2D81FB1260DFD7CE7696FA73D61; Path=/; HttpOnly&quot;,&#10;        &quot;requestURL&quot; : &quot;http://localhost:8080/api/auth/login&quot;&#10;      }&#10;    ]&#10;  }&#10;]" />
+    <option name="cookies" value="[&#10;  {&#10;    &quot;domain&quot; : &quot;localhost:8080&quot;,&#10;    &quot;infos&quot; : [&#10;      {&#10;        &quot;createTimeMillis&quot; : 1798616161689,&#10;        &quot;raw&quot; : &quot;JSESSIONID=AF0F20895BE8E97D7DDA37B3608EACCE; Path=/; HttpOnly&quot;,&#10;        &quot;requestURL&quot; : &quot;http://localhost:8080/api/auth/login&quot;&#10;      }&#10;    ]&#10;  }&#10;]" />
   </component>
 </project>

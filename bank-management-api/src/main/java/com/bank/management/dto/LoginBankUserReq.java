@@ -1,7 +1,0 @@
-package com.bank.management.dto;
-
-public record LoginBankUserReq(
-        String username,
-        String password,
-        String apiKey
-) {}

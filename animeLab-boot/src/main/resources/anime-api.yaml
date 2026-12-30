@@ -1,0 +1,322 @@
+  openapi: 3.0.3
+  info:
+    title: AnimeLab Boot API
+    description: >
+      OpenAPI 3.0 specification for org.hadaka.animelabboot.
+      Generates Spring API interfaces and DTOs (AnimeRequest, AnimeResponse,
+      AnimeUpdateRequest, AnimePatchRequest) to be implemented by AnimeController.
+    version: 1.0.0
+
+  servers:
+    - url: http://localhost:8080
+      description: Local development server
+
+  tags:
+    - name: Animeop
+      description: Operations for managing anime records
+
+  paths:
+    /animes/{id}:
+      get:
+        tags:
+          - Anime
+        summary: Get anime details by ID
+        operationId: details
+        parameters:
+          - name: id
+            in: path
+            required: true
+            description: Unique identifier of the anime
+            schema:
+              type: integer
+              format: int64
+        responses:
+          '200':
+            description: Anime found and returned
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/AnimeResponse'
+          '404':
+            description: Anime not found (AnimeNotFoundException)
+            content:
+              text/plain:
+                schema:
+                  type: string
+
+      delete:
+        tags:
+          - Anime
+        summary: Delete an anime by ID
+        operationId: deleteAnime
+        parameters:
+          - name: id
+            in: path
+            required: true
+            description: Unique identifier of the anime to delete
+            schema:
+              type: integer
+              format: int64
+        responses:
+          '204':
+            description: Anime deleted successfully
+          '404':
+            description: Anime not found
+            content:
+              text/plain:
+                schema:
+                  type: string
+
+    /animes/about:
+      get:
+        tags:
+          - Anime
+        summary: About endpoint
+        operationId: about
+        responses:
+          '200':
+            description: Welcome message
+            content:
+              text/plain:
+                schema:
+                  type: string
+                  example: "Welcome to my about :)"
+
+    /animes/list:
+      get:
+        tags:
+          - Anime
+        summary: List all animes with optional keyword filter
+        operationId: listAnimes
+        parameters:
+          - name: keyword
+            in: query
+            required: false
+            description: Optional search keyword to filter animes
+            schema:
+              type: string
+        responses:
+          '200':
+            description: List of matching animes
+            content:
+              application/json:
+                schema:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/AnimeResponse'
+
+    /animes/create:
+      post:
+        tags:
+          - Anime
+        summary: Create a new anime with photo upload
+        operationId: createNewAnime
+        requestBody:
+          required: true
+          content:
+            multipart/form-data:
+              schema:
+                type: object
+                required:
+                  - anime
+                  - photoFile
+                properties:
+                  anime:
+                    $ref: '#/components/schemas/AnimeRequest'
+                  photoFile:
+                    type: string
+                    format: binary
+                    description: Uploaded anime photo file
+              encoding:
+                anime:
+                  contentType: application/json
+        responses:
+          '201':
+            description: Anime created successfully
+            content:
+              text/plain:
+                schema:
+                  type: string
+                  example: "Anime Created successfully!"
+          '400':
+            description: Validation error on AnimeRequest or missing photoFile
+            content:
+              text/plain:
+                schema:
+                  type: string
+          '500':
+            description: I/O error while processing photoFile (IOException)
+            content:
+              text/plain:
+                schema:
+                  type: string
+
+    /animes/update:
+      put:
+        tags:
+          - Anime
+        summary: Update an existing anime
+        operationId: updateAnime
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnimeUpdateRequest'
+        responses:
+          '202':
+            description: Anime updated successfully
+            content:
+              text/plain:
+                schema:
+                  type: string
+                  example: "Anime updated successfully!"
+          '400':
+            description: Validation error on AnimeUpdateRequest payload
+            content:
+              text/plain:
+                schema:
+                  type: string
+          '404':
+            description: Anime not found (AnimeNotFoundException)
+            content:
+              text/plain:
+                schema:
+                  type: string
+
+      patch:
+        tags:
+          - Anime
+        summary: Partially update an existing anime
+        operationId: partialUpdateAnime
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnimePatchRequest'
+        responses:
+          '202':
+            description: Anime updated successfully
+            content:
+              text/plain:
+                schema:
+                  type: string
+                  example: "Anime updated successfully!"
+          '400':
+            description: Validation error on AnimePatchRequest payload
+            content:
+              text/plain:
+                schema:
+                  type: string
+          '404':
+            description: Anime not found (AnimeNotFoundException)
+            content:
+              text/plain:
+                schema:
+                  type: string
+
+  components:
+    schemas:
+      AnimeRequest:
+        type: object
+        description: Payload for creating a new anime (photo is uploaded via photoFile part)
+        required:
+          - name
+          - email
+        properties:
+          name:
+            type: string
+            minLength: 1
+            pattern: '\S'
+            description: Name is required
+            example: "Attack on Titan"
+          email:
+            type: string
+            format: email
+            minLength: 1
+            description: Email is required
+            example: "creator@example.com"
+
+      AnimeUpdateRequest:
+        type: object
+        description: Full update payload replacing the Anime entity in PUT /animes/update
+        required:
+          - id
+          - name
+          - email
+        properties:
+          id:
+            type: integer
+            format: int64
+            description: Unique identifier of the anime
+            example: 1
+          name:
+            type: string
+            minLength: 1
+            pattern: '\S'
+            description: Name is required
+            example: "Attack on Titan"
+          email:
+            type: string
+            format: email
+            minLength: 1
+            description: Email is required
+            example: "creator@example.com"
+          photo:
+            type: string
+            format: byte
+            nullable: true
+            description: Optional base64-encoded photo bytes
+
+      AnimePatchRequest:
+        type: object
+        description: Partial update payload for PATCH /animes/update
+        required:
+          - id
+        properties:
+          id:
+            type: integer
+            format: int64
+            description: Unique identifier of the anime
+            example: 1
+          name:
+            type: string
+            minLength: 1
+            pattern: '\S'
+            nullable: true
+            description: Updated name (optional)
+            example: "Attack on Titan"
+          email:
+            type: string
+            format: email
+            minLength: 1
+            nullable: true
+            description: Updated email (optional)
+            example: "creator@example.com"
+          photo:
+            type: string
+            format: byte
+            nullable: true
+            description: Updated base64-encoded photo bytes (optional)
+
+      AnimeResponse:
+        type: object
+        description: Anime representation returned by GET endpoints
+        properties:
+          id:
+            type: integer
+            format: int64
+            example: 1
+          name:
+            type: string
+            example: "Attack on Titan"
+          email:
+            type: string
+            format: email
+            example: "creator@example.com"
+          photo:
+            type: string
+            format: byte
+            nullable: true
+            description: Base64-encoded photo bytes
