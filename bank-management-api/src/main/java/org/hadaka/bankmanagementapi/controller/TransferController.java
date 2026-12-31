@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/transfers")
+@RequestMapping("/api/{version}/transfers")
 public class TransferController {
 
     private final TransferService transferService;
@@ -25,13 +25,13 @@ public class TransferController {
         this.transferService = transferService;
     }
 
-    @PostMapping // accessed by current authenticated user only
+    @PostMapping(version = "1.0+") // accessed by current authenticated user only
     public ResponseEntity<TransferResponse> createTransfer(@Valid @RequestBody TransferRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(transferService.transfer(request));
     }
 
 
-    @PostMapping("/batch") // accessed by current authenticated user only
+    @PostMapping(path = "/batch", version = "1.0+") // accessed by current authenticated user only
     public ResponseEntity<List<TransferResponse>> createBatchTransfers(
             @RequestBody List<@Valid TransferRequest> requests) {
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -41,7 +41,7 @@ public class TransferController {
         // prefilter edit the list behind the scenes
     }
 
-    @GetMapping("/{id}") // accessed by admin, employee and current authenticated user
+    @GetMapping(path = "/{id}", version = "1.0+") // accessed by admin, employee and current authenticated user
     public ResponseEntity<TransferResponse> getTransfer(@PathVariable Long id) {
         return ResponseEntity.ok(transferService.getTransfer(id));
     }

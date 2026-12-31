@@ -20,10 +20,12 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.web.servlet.config.annotation.ApiVersionConfigurer;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 @EnableMethodSecurity
-public class SecurityConfig {
+public class SecurityConfig implements WebMvcConfigurer {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -41,6 +43,15 @@ public class SecurityConfig {
     }
 
 
+    @Override
+    public void configureApiVersioning(ApiVersionConfigurer configurer) {
+        configurer
+                .usePathSegment(1)
+                .addSupportedVersions("1.0", "2.0")
+                .setDefaultVersion("1.0");
+    }
+
+
     // Ensures @PreAuthorize, @PostAuthorize, @PreFilter, and @PostFilter honor RoleHierarchy.
     // static -> to be registered before the method-security proxy created.
     @Bean
@@ -54,8 +65,7 @@ public class SecurityConfig {
     public DaoAuthenticationProvider daoAuthenticationProvider(
             UserDetailsService uds, PasswordEncoder encoder) {
 
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setUserDetailsService(uds);
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(uds);
         provider.setPasswordEncoder(encoder);
         return provider;
     }
@@ -75,7 +85,7 @@ public class SecurityConfig {
             RestAccessDeniedHandler accessDeniedHandler) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
-//                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationManager(manager)
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(entryPoint)
@@ -83,22 +93,23 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         // auth paths
-                        .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").anonymous()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/{version}/auth/register", "/api/{version}/auth/login").anonymous()
 
                         // users paths
-                        .requestMatchers(HttpMethod.GET, "/api/users/{id}").hasRole("CUSTOMER")
-                        .requestMatchers("/api/users/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/{version}/users/{id}").hasRole("CUSTOMER")
+                        .requestMatchers("/api/{version}/users/**").hasRole("ADMIN")
 
                         // accounts paths
-                        .requestMatchers(HttpMethod.POST, "/api/accounts").hasRole("EMPLOYEE")
-                        .requestMatchers(HttpMethod.GET, "/api/accounts/search").hasRole("EMPLOYEE")
-                        .requestMatchers(HttpMethod.GET, "/api/accounts").hasRole("CUSTOMER")
-                        .requestMatchers(HttpMethod.GET, "/api/accounts/visible").hasRole("CUSTOMER")
-                        .requestMatchers(HttpMethod.GET, "/api/accounts/{id}").hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.POST, "/api/{version}/accounts").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.GET, "/api/{version}/accounts/search").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.GET, "/api/{version}/accounts").hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.GET, "/api/{version}/accounts/visible").hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.GET, "/api/{version}/accounts/{id}").hasRole("CUSTOMER")
 
                         // transfers paths
-                        .requestMatchers(HttpMethod.POST, "/api/transfers/**").hasRole("CUSTOMER")
-                        .requestMatchers(HttpMethod.GET, "/api/transfers/{id}").hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.POST, "/api/{version}/transfers/**").hasRole("CUSTOMER")
+                        .requestMatchers(HttpMethod.GET, "/api/{version}/transfers/{id}").hasRole("CUSTOMER")
 
                         .anyRequest().denyAll()
                 )

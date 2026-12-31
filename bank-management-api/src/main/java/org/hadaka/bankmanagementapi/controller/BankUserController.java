@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping("/api/{version}/users")
 public class BankUserController {
 
     private final BankUserService bankUserService;
@@ -26,23 +26,23 @@ public class BankUserController {
         this.bankUserService = bankUserService;
     }
 
-    @PostMapping// accessed by admin only
+    @PostMapping(version = "1.0+") // accessed by admin only
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<BankUserResponse> createUser(@Valid @RequestBody CreateBankUserRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(bankUserService.createUser(request));
     }
 
-    @GetMapping// accessed by admin only
+    @GetMapping(version = "1.0+") // accessed by admin only
     public ResponseEntity<List<BankUserResponse>> getAllUsers() {
         return ResponseEntity.ok(bankUserService.getAllUsers());
     }
 
-    @GetMapping("/{id}") // accessed by admin or id = current auth user's id
+    @GetMapping(path = "/{id}", version = "1.0+") // accessed by admin or id = current auth user's id
     public ResponseEntity<BankUserResponse> getSpecificUser(@PathVariable Long id) {
         return ResponseEntity.ok(bankUserService.getSpecificUser(id));
     }
 
-    @DeleteMapping("/{id}")// accessed by admin only
+    @DeleteMapping(path = "/{id}", version = "1.0+") // accessed by admin only
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
         bankUserService.deleteUser(id);
         return ResponseEntity.noContent().build();

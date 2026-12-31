@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/accounts")
+@RequestMapping("/api/{version}/accounts")
 public class AccountController {
 
     private final AccountService accountService;
@@ -34,23 +34,23 @@ public class AccountController {
         this.accountService = accountService;
     }
 
-    @PostMapping// accessed by admin and employee
+    @PostMapping(version = "1.0+") // accessed by admin and employee
     public ResponseEntity<AccountResponse> createAccount(@Valid @RequestBody CreateAccountRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(accountService.createAccount(request));
     }
 
-    @GetMapping("/{id}") // accessed by admin,employee and current authenticated user having this account.
+    @GetMapping(path = "/{id}", version = "1.0+") // accessed by admin,employee and current authenticated user having this account.
     public ResponseEntity<AccountResponse> getAccount(@PathVariable Long id) {
         return ResponseEntity.ok(accountService.getAccount(id));
     }
 
 
-    @GetMapping("/visible") // accessed by admin,employee and current auth showing his/her accounts
+    @GetMapping(path = "/visible", version = "1.0+") // accessed by admin,employee and current auth showing his/her accounts
     public ResponseEntity<List<AccountSummaryResponse>> getVisibleAccounts() {
         return ResponseEntity.ok(accountService.getVisibleAccounts());
     }
 
-    @GetMapping // accessed by admin and employee
+    @GetMapping(version = "1.0+") // accessed by admin and employee
     public ResponseEntity<Page<AccountSummaryResponse>> searchAccounts(
             @RequestParam(required = false) AccountStatus status,
             @RequestParam(required = false) BigDecimal minBalance,
@@ -60,7 +60,7 @@ public class AccountController {
         return ResponseEntity.ok(accountService.searchAccounts(status, minBalance, maxBalance, pageable, authentication));
     }
 
-    @GetMapping("/search")
+    @GetMapping(path = "/search", version = "1.0+")
     public ResponseEntity<Page<AccountSummaryResponse>> searchByOwner(
             @RequestParam String owner,
             @PageableDefault(size = 10, sort = "id") Pageable pageable) {
