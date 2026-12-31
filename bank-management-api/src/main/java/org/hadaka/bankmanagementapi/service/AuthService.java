@@ -5,7 +5,9 @@ import org.hadaka.bankmanagementapi.domain.Role;
 import org.hadaka.bankmanagementapi.dto.BankUserResponse;
 import org.hadaka.bankmanagementapi.dto.CreateBankUserRequest;
 import org.hadaka.bankmanagementapi.dto.LoginBankUserReq;
+import org.hadaka.bankmanagementapi.dto.LoginResponse;
 import org.hadaka.bankmanagementapi.repository.BankUserRepository;
+import org.hadaka.bankmanagementapi.security.JWTService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -23,14 +25,16 @@ public class AuthService {
     private final BankUserService bankUserService;
     private final BankUserRepository bankUserRepository;
     private final AuthenticationManager authenticationManager;
+    private final JWTService jwtService;
 
     public AuthService(
             BankUserService bankUserService,
             BankUserRepository bankUserRepository,
-            AuthenticationManager authenticationManager) {
+            AuthenticationManager authenticationManager, JWTService jwtService) {
         this.bankUserService = bankUserService;
         this.bankUserRepository = bankUserRepository;
         this.authenticationManager = authenticationManager;
+        this.jwtService = jwtService;
     }
 
 
@@ -46,32 +50,17 @@ public class AuthService {
     }
 
 
-    public BankUserResponse login(LoginBankUserReq request) {
-        Authentication authRequest;
+    public LoginResponse login(LoginBankUserReq request) {
 
-        if (request.apiKey() != null && !request.apiKey().isBlank()) {
-            authRequest = new PreAuthenticatedAuthenticationToken(null, request.apiKey().trim());
+        Authentication authenticated = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.username(), request.password())
+        );
 
-        } else if (request.username() != null && !request.username().isBlank()
-                && request.password() != null && !request.password().isBlank()) {
-            authRequest = UsernamePasswordAuthenticationToken.unauthenticated(
-                    request.username().trim(),
-                    request.password()
-            );
-
-        } else {
-            throw new BadCredentialsException("Provide either apiKey or both username and password");
-        }
-
-        Authentication authenticated = authenticationManager.authenticate(authRequest);
-
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(authenticated);
-        SecurityContextHolder.setContext(context);
+        String token = jwtService.generateToken(authenticated);
 
         BankUser user = bankUserRepository.findByUsername(authenticated.getName())
                 .orElseThrow(() -> new BadCredentialsException("User not found"));
 
-        return BankUserResponse.from(user);
+        return new LoginResponse(token, BankUserResponse.from(user));
     }
 }

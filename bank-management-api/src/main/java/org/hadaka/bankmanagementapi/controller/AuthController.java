@@ -3,6 +3,7 @@ package org.hadaka.bankmanagementapi.controller;
 import org.hadaka.bankmanagementapi.dto.BankUserResponse;
 import org.hadaka.bankmanagementapi.dto.CreateBankUserRequest;
 import org.hadaka.bankmanagementapi.dto.LoginBankUserReq;
+import org.hadaka.bankmanagementapi.dto.LoginResponse;
 import org.hadaka.bankmanagementapi.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -26,7 +27,7 @@ public class AuthController {
     }
 
     @PostMapping(path = "/login", version = "1.0+")
-    public ResponseEntity<BankUserResponse> login(
+    public ResponseEntity<LoginResponse> login(
             @RequestBody LoginBankUserReq request) {
         return ResponseEntity.ok(authService.login(request));
     }

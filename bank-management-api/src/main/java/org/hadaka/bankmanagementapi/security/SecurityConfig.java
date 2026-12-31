@@ -1,6 +1,10 @@
 package org.hadaka.bankmanagementapi.security;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -18,10 +22,20 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.web.servlet.config.annotation.ApiVersionConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
 
 @Configuration
 @EnableMethodSecurity
@@ -42,16 +56,6 @@ public class SecurityConfig implements WebMvcConfigurer {
                 .build();
     }
 
-
-    @Override
-    public void configureApiVersioning(ApiVersionConfigurer configurer) {
-        configurer
-                .usePathSegment(1)
-                .addSupportedVersions("1.0", "2.0")
-                .setDefaultVersion("1.0");
-    }
-
-
     // Ensures @PreAuthorize, @PostAuthorize, @PreFilter, and @PostFilter honor RoleHierarchy.
     // static -> to be registered before the method-security proxy created.
     @Bean
@@ -62,31 +66,47 @@ public class SecurityConfig implements WebMvcConfigurer {
     }
 
     @Bean
-    public DaoAuthenticationProvider daoAuthenticationProvider(
-            UserDetailsService uds, PasswordEncoder encoder) {
+    public JwtDecoder jwtDecoder(@Value("${app.jwt.secret}") String secret) {
+        SecretKey key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
+    }
 
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(uds);
-        provider.setPasswordEncoder(encoder);
-        return provider;
+    @Bean
+    public JwtEncoder jwtEncoder(@Value("${app.jwt.secret}") String secret) {
+        SecretKey key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        return new NimbusJwtEncoder(new ImmutableSecret<>(key));
     }
 
     @Bean
     public AuthenticationManager authenticationManager(
-            DaoAuthenticationProvider daoProvider,
-            ApiKeyAuthenticationProvider apiKeyProvider) {
-        return new ProviderManager(List.of(daoProvider, apiKeyProvider));
+            UserDetailsService uds,
+            PasswordEncoder encoder) {
+        DaoAuthenticationProvider daoProvider = new DaoAuthenticationProvider(uds);
+        daoProvider.setPasswordEncoder(encoder);
+        return new ProviderManager(daoProvider);
     }
 
+
+
+    @Bean
+    public JwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
+        authoritiesConverter.setAuthoritiesClaimName("roles");
+        authoritiesConverter.setAuthorityPrefix(""); // claims already contain "ROLE_..."
+
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
+        return converter;
+    }
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            AuthenticationManager manager,
+            JwtAuthenticationConverter jwtAuthConverter,
             RestAuthenticationEntryPoint entryPoint,
             RestAccessDeniedHandler accessDeniedHandler) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authenticationManager(manager)
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(entryPoint)
                         .accessDeniedHandler(accessDeniedHandler)
@@ -113,8 +133,19 @@ public class SecurityConfig implements WebMvcConfigurer {
 
                         .anyRequest().denyAll()
                 )
-                .httpBasic(basic -> basic.authenticationEntryPoint(entryPoint))
-                .addFilterBefore(new ApiKeyAuthFilter(manager,entryPoint), BasicAuthenticationFilter.class)
-                .build();
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .authenticationEntryPoint(entryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthConverter))
+                )                .build();
     }
+
+    @Override
+    public void configureApiVersioning(ApiVersionConfigurer configurer) {
+        configurer
+                .usePathSegment(1)
+                .addSupportedVersions("1.0")
+                .setDefaultVersion("1.0");
+    }
+
 }
