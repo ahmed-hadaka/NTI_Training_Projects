@@ -36,7 +36,6 @@ public interface AccountRepository
     Page<Account> findAll(Specification<Account> spec, Pageable pageable);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)// prevent race condition
-    @EntityGraph(attributePaths = "bankUser") // prevent n+1 problem
     @Query("SELECT a FROM Account a WHERE a.id = :id")
     Optional<Account> findByIdForUpdate(@Param("id") Long id);
 
